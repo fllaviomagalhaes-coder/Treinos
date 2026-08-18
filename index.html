@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treinos — Flavio Magalhães</title>
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #888;
+    --push: #3b82f6;
+    --push-bg: #1a2540;
+    --legs: #f59e0b;
+    --legs-bg: #2a1f0a;
+    --pull: #22c55e;
+    --pull-bg: #0f2318;
+    --accent: #f0f0f0;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .header {
+    padding: 20px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header p { font-size: 12px; color: var(--muted); }
+
+  .nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-btn.push.active { background: var(--push-bg); color: var(--push); border-color: var(--push); }
+  .nav-btn.legs.active { background: var(--legs-bg); color: var(--legs); border-color: var(--legs); }
+  .nav-btn.pull.active { background: var(--pull-bg); color: var(--pull); border-color: var(--pull); }
+  .nav-btn.cal.active { background: #2a2a2a; color: var(--text); border-color: #555; }
+  .nav-btn.prog.active { background: #2a1030; color: #c084fc; border-color: #c084fc; }
+
+  .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .panel-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .panel-icon.push { background: var(--push-bg); }
+  .panel-icon.legs { background: var(--legs-bg); }
+  .panel-icon.pull { background: var(--pull-bg); }
+  .panel-title { font-size: 20px; font-weight: 700; }
+  .panel-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 8px;
+  }
+
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .ex-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .ex-num {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .push .ex-num { background: var(--push-bg); color: var(--push); }
+  .legs .ex-num { background: var(--legs-bg); color: var(--legs); }
+  .pull .ex-num { background: var(--pull-bg); color: var(--pull); }
+
+  .ex-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .ex-sets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .pill-series { background: #252525; color: #ccc; }
+  .pill-rest { background: #1a1a2a; color: #7c9cf0; }
+  .ex-tip { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .tag-compound { background: #1e2d1e; color: #4ade80; }
+  .tag-iso { background: #1e1e30; color: #818cf8; }
+
+  .note {
+    background: var(--card);
+    border-left: 3px solid #555;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 14px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .note.push-note { border-color: var(--push); }
+  .note.legs-note { border-color: var(--legs); }
+  .note.pull-note { border-color: var(--pull); }
+
+  .week-block { margin-bottom: 20px; }
+  .week-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .week-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .week-day {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 2px;
+    text-align: center;
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .wd-name { font-size: 9px; color: var(--muted); font-weight: 600; }
+  .wd-tag {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .wd-tag.push { background: var(--push-bg); color: var(--push); }
+  .wd-tag.legs { background: var(--legs-bg); color: var(--legs); }
+  .wd-tag.pull { background: var(--pull-bg); color: var(--pull); }
+  .wd-tag.rest { background: #1a1a1a; color: #444; }
+  .wd-tag.deload { background: #2a1500; color: #f59e0b; font-size: 8px; }
+  .wd-sub { font-size: 8px; color: #444; }
+
+  .prog-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .prog-week { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .prog-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .prog-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .rule-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .rule-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .rule-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .supp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .supp-time { font-size: 11px; color: #c084fc; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .supp-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .supp-desc { font-size: 12px; color: var(--muted); }
+
+  .bottom-space { height: 40px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>Treinos — Flavio</h1>
+      <p>Push · Legs · Pull · 40 dias</p>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn cal active" onclick="show('cal', this)">Calendário</button>
+    <button class="nav-btn push" onclick="show('push', this)">Push</button>
+    <button class="nav-btn legs" onclick="show('legs', this)">Legs</button>
+    <button class="nav-btn pull" onclick="show('pull', this)">Pull</button>
+    <button class="nav-btn prog" onclick="show('prog', this)">Progressão</button>
+  </nav>
+</div>
+
+<div class="content">
+
+  <!-- CALENDÁRIO -->
+  <div id="panel-cal" class="panel active">
+    <div class="panel-header">
+      <div class="panel-icon" style="background:#1a1a1a; font-size:20px;">📅</div>
+      <div>
+        <div class="panel-title">Calendário 40 dias</div>
+      </div>
+    </div>
+    <p class="panel-sub">Push → Legs → Pull → Descanso → repete. Cada grupo muscular 2× por semana.</p>
+
+    <div class="week-block">
+      <div class="week-title">Semana 1 — 18 a 24/ago</div>
+      <div class="week-row">
+        <div class="week-day"><span class="wd-name">Seg</span><span class="wd-tag push">Push</span></div>
+        <div class="week-day"><span class="wd-name">Ter</span><span class="wd-tag legs">Legs</span></div>
+        <div class="week-day"><span class="wd-name">Qua</span><span class="wd-tag pull">Pull</span></div>
+        <div class="week-day"><span class="wd-name">Qui</span><span class="wd-tag rest">—</span></div>
+        <div class="week-day"><span class="wd-name">Sex</span><span class="wd-tag push">Push</span></div>
+        <div class="week-day"><span class="wd-name">Sáb</span><span class="wd-tag legs">Legs</span></div>
+        <div class="week-day"><span class="wd-name">Dom</span><span class="wd-tag pull">Pull</span></div>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-title">Semana 2 — 25 a 31/ago</div>
+      <div class="week-row">
+        <div class="week-day"><span class="wd-name">Seg</span><span class="wd-tag rest">—</span></div>
+        <div class="week-day"><span class="wd-name">Ter</span><span class="wd-tag push">Push</span></div>
+        <div class="week-day"><span class="wd-name">Qua</span><span class="wd-tag legs">Legs</span></div>
+        <div class="week-day"><span class="wd-name">Qui</span><span class="wd-tag pull">Pull</span></div>
+        <div class="week-day"><span class="wd-name">Sex</span><span class="wd-tag rest">—</span></div>
+        <div class="week-day"><span class="wd-name">Sáb</span><span class="wd-tag push">Push</span></div>
+        <div class="week-day"><span class="wd-name">Dom</span><span class="wd-tag legs">Legs</span></div>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-title">Semana 3 — 1 a 7/set · Deload –15%</div>
+      <div class="week-row">
+        <div class="week-day"><span class="wd-name">Seg</span><span class="wd-tag pull">Pull</span></div>
+        <div class="week-day"><span class="wd-name">Ter</span><span class="wd-tag rest">—</span></div>
+        <div class="week-day"><span class="wd-name">Qua</span><span class="wd-tag deload">Push –15%</span></div>
+        <div class="week-day"><span class="wd-name">Qui</span><span class="wd-tag deload">Legs –15%</span></div>
+        <div class="week-day"><span class="wd-name">Sex</span><span class="wd-tag deload">Pull –15%</span></div>
+        <div class="week-day"><span class="wd-name">Sáb</span><span class="wd-tag rest">—</span></div>
+        <div class="week-day"><span class="wd-name">Dom</span><span class="wd-tag push">Push</span></div>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-title">Semana 4 — 8 a 14/set · Pico de volume</div>
+      <div class="week-row">
+        <div class="week-day"><span class="wd-name">Seg</span><span class="wd-tag legs">Legs</span></div>
+        <div class="week-day"><span class="wd-name">Ter</span><span class="wd-tag pull">Pull</span></div>
+        <div class="week-day"><span class="wd-name">Qua</span><span class="wd-tag rest">—</span></div>
+        <div class="week-day"><span class="wd-name">Qui</span><span class="wd-tag push">Push</span></div>
+        <div class="week-day"><span class="wd-name">Sex</span><span class="wd-tag legs">Legs</span></div>
+        <div class="week-day"><span class="wd-name">Sáb</span><span class="wd-tag pull">Pull</span></div>
+        <div class="week-day"><span class="wd-name">Dom</span><span class="wd-tag rest">—</span></div>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-title">Semana 5 — 15 a 21/set</div>
+      <div class="week-row">
+        <div class="week-day"><span class="wd-name">Seg</span><span class="wd-tag push">Push</span></div>
+        <div class="week-day"><span class="wd-name">Ter</span><span class="wd-tag legs">Legs</span></div>
+        <div class="week-day"><span class="wd-name">Qua</span><span class="wd-tag pull">Pull</span></div>
+        <div class="week-day"><span class="wd-name">Qui</span><span class="wd-tag rest">—</span></div>
+        <div class="week-day"><span class="wd-name">Sex</span><span class="wd-tag push">Push</span></div>
+        <div class="week-day"><span class="wd-name">Sáb</span><span class="wd-tag legs">Legs</span></div>
+        <div class="week-day"><span class="wd-name">Dom</span><span class="wd-tag pull">Pull</span></div>
+      </div>
+    </div>
+
+    <div class="week-block">
+      <div class="week-title">Semana 6 — 22 a 26/set · últimos 5 dias</div>
+      <div class="week-row" style="grid-template-columns: repeat(5,1fr)">
+        <div class="week-day"><span class="wd-name">Seg</span><span class="wd-tag rest">—</span></div>
+        <div class="week-day"><span class="wd-name">Ter</span><span class="wd-tag push">Push</span></div>
+        <div class="week-day"><span class="wd-name">Qua</span><span class="wd-tag legs">Legs</span></div>
+        <div class="week-day"><span class="wd-name">Qui</span><span class="wd-tag pull">Pull</span></div>
+        <div class="week-day"><span class="wd-name">Sex</span><span class="wd-tag rest">—</span></div>
+      </div>
+    </div>
+
+    <div class="note">
+      Dia de descanso rotativo garante 48h de recuperação por grupo. Com Oxa ativa, 6 treinos por semana é sustentável — mas priorize 7–8h de sono.
+    </div>
+  </div>
+
+  <!-- PUSH -->
+  <div id="panel-push" class="panel push">
+    <div class="panel-header">
+      <div class="panel-icon push" style="font-size:18px;">💪</div>
+      <div>
+        <div class="panel-title" style="color: var(--push)">Push</div>
+      </div>
+    </div>
+    <p class="panel-sub">Peito · Ombro · Tríceps &nbsp;·&nbsp; ~65 min &nbsp;·&nbsp; Peito pesado primeiro</p>
+
+    <div class="section-label">Peito</div>
+
+    <div class="ex-card push">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">1</div>
+        <div class="ex-name">Supino reto com barra</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 5–8 reps</span>
+        <span class="pill pill-rest">Descanso 3 min</span>
+      </div>
+      <p class="ex-tip">Movimento principal do dia. Carga máxima com técnica. Barra desce até tocar levemente o peito.</p>
+    </div>
+
+    <div class="ex-card push">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">2</div>
+        <div class="ex-name">Supino inclinado com halteres</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 8–10 reps</span>
+        <span class="pill pill-rest">Descanso 2 min</span>
+      </div>
+      <p class="ex-tip">Porção superior do peitoral. Carga que force as últimas 2 reps. Banco a 30–45°.</p>
+    </div>
+
+    <div class="ex-card push">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">3</div>
+        <div class="ex-name">Crossover no cabo (polia alta) ou crucifixo inclinado</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 12–15 reps</span>
+        <span class="pill pill-rest">Descanso 60 seg</span>
+      </div>
+      <p class="ex-tip">Contração máxima no centro. Finalizador de peito. Peso mais leve, foco na conexão muscular.</p>
+    </div>
+
+    <div class="section-label">Ombro</div>
+
+    <div class="ex-card push">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">4</div>
+        <div class="ex-name">Desenvolvimento com halteres ou barra (pressão militar)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 8–10 reps</span>
+        <span class="pill pill-rest">Descanso 2 min</span>
+      </div>
+      <p class="ex-tip">Deltóide completo. Pode alternar barra e halteres entre sessões para variar o estímulo.</p>
+    </div>
+
+    <div class="ex-card push">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">5</div>
+        <div class="ex-name">Elevação lateral com halteres</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 12–15 reps</span>
+        <span class="pill pill-rest">Descanso 60 seg</span>
+      </div>
+      <p class="ex-tip">O exercício mais importante para largura de ombro. Cotovelo levemente flexionado. Peso honesto — sem balanço.</p>
+    </div>
+
+    <div class="ex-card push">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">6</div>
+        <div class="ex-name">Crucifixo invertido (posterior de ombro)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 15 reps</span>
+        <span class="pill pill-rest">Descanso 60 seg</span>
+      </div>
+      <p class="ex-tip">Equilibra anterior e posterior do deltóide. Pode ser na polia ou com halteres inclinado para frente.</p>
+    </div>
+
+    <div class="section-label">Tríceps</div>
+
+    <div class="ex-card push">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">7</div>
+        <div class="ex-name">Tríceps na polia com corda</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 10–12 reps</span>
+        <span class="pill pill-rest">Descanso 75 seg</span>
+      </div>
+      <p class="ex-tip">Abrir a corda na contração final. Cabeça lateral do tríceps. Cotovelos fixos ao lado do corpo.</p>
+    </div>
+
+    <div class="ex-card push">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">8</div>
+        <div class="ex-name">Tríceps francês com barra W (deitado)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 10–12 reps</span>
+        <span class="pill pill-rest">Descanso 75 seg</span>
+      </div>
+      <p class="ex-tip">Cabeça longa do tríceps em alongamento. Ótimo para massa. Barra desce atrás da cabeça, não na testa.</p>
+    </div>
+
+    <div class="ex-card push">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">9</div>
+        <div class="ex-name">Mergulho em paralelas ou banco (dips)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 10–15 reps</span>
+        <span class="pill pill-rest">Descanso 60 seg</span>
+      </div>
+      <p class="ex-tip">Tronco ereto para isolar tríceps. Finalizador com peso corporal. Adicione lastro se ficar fácil.</p>
+    </div>
+
+    <div class="note push-note">
+      Tríceps já foi recrutado no supino e no desenvolvimento — não precisa de mais volume isolado. Qualidade de contração vale mais que peso aqui.
+    </div>
+  </div>
+
+  <!-- LEGS -->
+  <div id="panel-legs" class="panel legs">
+    <div class="panel-header">
+      <div class="panel-icon legs" style="font-size:18px;">🦵</div>
+      <div>
+        <div class="panel-title" style="color: var(--legs)">Legs</div>
+      </div>
+    </div>
+    <p class="panel-sub">Pernas &nbsp;·&nbsp; Treino mais longo e pesado &nbsp;·&nbsp; Descanso 3 min nos compostos</p>
+
+    <div class="section-label">Quadríceps — prioridade</div>
+
+    <div class="ex-card legs">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">1</div>
+        <div class="ex-name">Agachamento livre com barra</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">5 séries × 5–8 reps</span>
+        <span class="pill pill-rest">Descanso 3 min</span>
+      </div>
+      <p class="ex-tip">O movimento mais importante do plano. Profundidade abaixo do paralelo se a mobilidade permitir. Sem ceder para o peso — técnica é tudo.</p>
+    </div>
+
+    <div class="ex-card legs">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">2</div>
+        <div class="ex-name">Leg press 45°</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 10–12 reps</span>
+        <span class="pill pill-rest">Descanso 2 min</span>
+      </div>
+      <p class="ex-tip">Pés na largura dos ombros. Amplitude completa sem travar o joelho no topo. Volume pesado após o agacha.</p>
+    </div>
+
+    <div class="ex-card legs">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">3</div>
+        <div class="ex-name">Agachamento hack na máquina</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 10–12 reps</span>
+        <span class="pill pill-rest">Descanso 2 min</span>
+      </div>
+      <p class="ex-tip">Isola o quadríceps sem sobrecarregar a lombar. Ótimo complemento ao agachamento livre.</p>
+    </div>
+
+    <div class="ex-card legs">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">4</div>
+        <div class="ex-name">Cadeira extensora</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 15 reps</span>
+        <span class="pill pill-rest">Descanso 45 seg</span>
+      </div>
+      <p class="ex-tip">Finalizador de quadríceps. Pausa de 1 seg no topo com contração máxima. Sangue no músculo.</p>
+    </div>
+
+    <div class="section-label">Posterior e glúteo</div>
+
+    <div class="ex-card legs">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">5</div>
+        <div class="ex-name">Stiff com barra (terra romeno)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 8–10 reps</span>
+        <span class="pill pill-rest">Descanso 2 min</span>
+      </div>
+      <p class="ex-tip">Isquiotibiais e glúteo. Alongamento controlado até sentir o puxão na parte de trás da coxa. Nunca arredonde a lombar.</p>
+    </div>
+
+    <div class="ex-card legs">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">6</div>
+        <div class="ex-name">Mesa flexora (leg curl deitado)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 12–15 reps</span>
+        <span class="pill pill-rest">Descanso 60 seg</span>
+      </div>
+      <p class="ex-tip">Isquiotibiais. Movimento completo — suba rápido, desça lento (2–3 seg na descida).</p>
+    </div>
+
+    <div class="ex-card legs">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">7</div>
+        <div class="ex-name">Elevação pélvica (hip thrust) com barra ou máquina</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 12 reps</span>
+        <span class="pill pill-rest">Descanso 75 seg</span>
+      </div>
+      <p class="ex-tip">Glúteo máximo. Pausa de 2 seg no topo com contração máxima. Um dos melhores exercícios para glúteo.</p>
+    </div>
+
+    <div class="section-label">Panturrilha</div>
+
+    <div class="ex-card legs">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">8</div>
+        <div class="ex-name">Panturrilha em pé (no leg press ou equipamento)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 20 reps</span>
+        <span class="pill pill-rest">Descanso 45 seg</span>
+      </div>
+      <p class="ex-tip">Amplitude total. Pausa de 2 seg embaixo com o calcanhar o mais baixo possível. Suba nas pontas dos pés até o limite.</p>
+    </div>
+
+    <div class="note legs-note">
+      Pernas é onde mais se aproveita o ambiente anabólico da Oxa. Não negligencie o agachamento — é o exercício com maior impacto hormonal e de crescimento do corpo todo.
+    </div>
+  </div>
+
+  <!-- PULL -->
+  <div id="panel-pull" class="panel pull">
+    <div class="panel-header">
+      <div class="panel-icon pull" style="font-size:18px;">🔙</div>
+      <div>
+        <div class="panel-title" style="color: var(--pull)">Pull</div>
+      </div>
+    </div>
+    <p class="panel-sub">Costas · Bíceps &nbsp;·&nbsp; ~65 min &nbsp;·&nbsp; Largura → Espessura → Bíceps</p>
+
+    <div class="section-label">Costas — largura</div>
+
+    <div class="ex-card pull">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">1</div>
+        <div class="ex-name">Puxada alta frente (pegada pronada larga) ou barra fixa</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 6–10 reps</span>
+        <span class="pill pill-rest">Descanso 2–3 min</span>
+      </div>
+      <p class="ex-tip">Mais importante para largura de costas. Se fizer barra fixa e ficar fácil, adicione lastro. Puxe o cotovelo para baixo e para trás.</p>
+    </div>
+
+    <div class="ex-card pull">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">2</div>
+        <div class="ex-name">Puxada fechada supinada (pulldown pegada neutra)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 10–12 reps</span>
+        <span class="pill pill-rest">Descanso 90 seg</span>
+      </div>
+      <p class="ex-tip">Lat e bíceps juntos. Boa variação complementar à puxada pronada — recruta fibras diferentes.</p>
+    </div>
+
+    <div class="section-label">Costas — espessura</div>
+
+    <div class="ex-card pull">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">3</div>
+        <div class="ex-name">Remada curvada com barra</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 6–8 reps</span>
+        <span class="pill pill-rest">Descanso 3 min</span>
+      </div>
+      <p class="ex-tip">O exercício mais importante para espessura de costas. Tronco a ~45°. Puxe a barra em direção ao umbigo. Carga pesada.</p>
+    </div>
+
+    <div class="ex-card pull">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">4</div>
+        <div class="ex-name">Remada cavalinho (T-bar ou máquina)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 8–10 reps</span>
+        <span class="pill pill-rest">Descanso 2 min</span>
+      </div>
+      <p class="ex-tip">Complemento pesado para espessura. Esmagamento na contração — segure 1 seg com as escápulas retraídas.</p>
+    </div>
+
+    <div class="ex-card pull">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">5</div>
+        <div class="ex-name">Remada baixa no cabo (triângulo ou barra reta)</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 12 reps</span>
+        <span class="pill pill-rest">Descanso 75 seg</span>
+      </div>
+      <p class="ex-tip">Cotovelos colados ao corpo. Pausa de 1 seg na contração máxima. Finalizador de espessura.</p>
+    </div>
+
+    <div class="section-label">Bíceps</div>
+
+    <div class="ex-card pull">
+      <span class="tag tag-compound">Composto</span>
+      <div class="ex-top">
+        <div class="ex-num">6</div>
+        <div class="ex-name">Rosca direta com barra W</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">4 séries × 8–10 reps</span>
+        <span class="pill pill-rest">Descanso 90 seg</span>
+      </div>
+      <p class="ex-tip">Movimento base do bíceps. Sem balanço de tronco. Carga máxima honesta — prefira menos peso com técnica perfeita.</p>
+    </div>
+
+    <div class="ex-card pull">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">7</div>
+        <div class="ex-name">Rosca inclinada com halteres</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 10–12 reps</span>
+        <span class="pill pill-rest">Descanso 60 seg</span>
+      </div>
+      <p class="ex-tip">Longo do bíceps em alongamento máximo. Movimento lento na descida (2–3 seg). Ótimo para massa e comprimento.</p>
+    </div>
+
+    <div class="ex-card pull">
+      <span class="tag tag-iso">Isolação</span>
+      <div class="ex-top">
+        <div class="ex-num">8</div>
+        <div class="ex-name">Rosca martelo alternada</div>
+      </div>
+      <div class="ex-sets">
+        <span class="pill pill-series">3 séries × 12 reps</span>
+        <span class="pill pill-rest">Descanso 60 seg</span>
+      </div>
+      <p class="ex-tip">Braquial e braquiorradial. Adiciona volume e espessura ao braço. Alternado — um de cada vez.</p>
+    </div>
+
+    <div class="note pull-note">
+      Bíceps já trabalhou nas puxadas e remadas. 3 exercícios com boa execução valem mais do que 5 exercícios "roubados". Qualidade acima de tudo.
+    </div>
+  </div>
+
+  <!-- PROGRESSÃO -->
+  <div id="panel-prog" class="panel">
+    <div class="panel-header">
+      <div class="panel-icon" style="background:#2a1030; font-size:18px;">📈</div>
+      <div>
+        <div class="panel-title">Progressão</div>
+      </div>
+    </div>
+    <p class="panel-sub">Como evoluir carga e volume nas 6 semanas</p>
+
+    <div class="section-label">Ciclo de periodização</div>
+
+    <div class="prog-card">
+      <div class="prog-week">Semanas 1–2</div>
+      <div class="prog-title">Calibração</div>
+      <div class="prog-desc">Encontre os pesos certos em cada exercício. Feche todas as reps previstas com boa técnica antes de subir a carga. 4 séries nos compostos.</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-week">Semana 3</div>
+      <div class="prog-title">Deload –15%</div>
+      <div class="prog-desc">Reduza a carga em 15% em todos os exercícios. Mantenha o mesmo número de séries e reps. O objetivo é recuperar o sistema nervoso central sem perder o estímulo muscular.</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-week">Semana 4</div>
+      <div class="prog-title">Pico de volume</div>
+      <div class="prog-desc">Adicione 1 série extra nos compostos principais (supino, agacha, remada). Suba 2,5–5kg em todos os exercícios onde conseguiu fechar as reps com folga na semana 2.</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-week">Semanas 5–6</div>
+      <div class="prog-title">Consolidação</div>
+      <div class="prog-desc">Mantenha o volume da semana 4. Meta principal: superar os pesos registrados na semana 2 em todos os exercícios. Aqui é onde os resultados aparecem.</div>
+    </div>
+
+    <div class="section-label">Regras de carga</div>
+
+    <div class="rule-card">
+      <div class="rule-title">Zonas de repetição</div>
+      <div class="rule-desc">Compostos pesados (supino, agacha, remada curvada): <strong>5–8 reps</strong><br>Compostos moderados: <strong>8–12 reps</strong><br>Isolações: <strong>12–20 reps</strong></div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">Quando subir de carga</div>
+      <div class="rule-desc">Completou todas as reps previstas com sensação de que conseguiria fazer mais 2 nas últimas séries → sobe 2,5–5kg na próxima sessão do mesmo treino.</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">Tempo de descanso</div>
+      <div class="rule-desc">Compostos pesados: <strong>2–3 min</strong><br>Compostos moderados: <strong>90 seg</strong><br>Isolações: <strong>45–75 seg</strong></div>
+    </div>
+
+    <div class="section-label">Suplementação prescrita — Dr. Thalles</div>
+
+    <div class="supp-card">
+      <div class="supp-time">Manhã — em jejum</div>
+      <div class="supp-name">Cápsula de performance</div>
+      <div class="supp-desc">Turkestone 500mg + L-Arginina Nitrato 400mg + Tadalafil 5mg + Long Jack 300mg. Tomar 1 cápsula em jejum. Café da manhã somente 40 min depois.</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-time">10h — com água</div>
+      <div class="supp-name">Cápsula metabolismo</div>
+      <div class="supp-desc">Meratrim + Hibiscus + Fucus + L-Arginina + Citrulina Malato + Palatinose. Tomar 1 cápsula às 10h por 45 dias.</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-time">Após o treino</div>
+      <div class="supp-name">Sachê de recuperação</div>
+      <div class="supp-desc">Glutamina 5g + N-Acetilcisteína 300mg + HMB 3g + Leucina 2g + Carnitina 500mg. Diluir 1 sachê em 200ml de água. Tomar imediatamente após o treino.</div>
+    </div>
+
+    <div class="note" style="border-color: #c084fc; margin-top: 20px;">
+      Com Oxa ativa, a recuperação é mais rápida que o normal. Mas sono de 7–8h é insubstituível — é onde a síntese proteica acontece de verdade. Hidratação mínima de 3L por dia.
+    </div>
+  </div>
+
+  <div class="bottom-space"></div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
